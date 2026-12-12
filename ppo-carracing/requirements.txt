@@ -1,0 +1,7 @@
+gymnasium[box2d]>=1.0
+swig
+torch
+numpy
+matplotlib
+pillow
+pytest
