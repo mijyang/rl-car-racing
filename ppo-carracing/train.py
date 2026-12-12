@@ -81,6 +81,9 @@ def main():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out", default="runs/main")
     p.add_argument("--resume", action="store_true")
+    p.add_argument("--init", help="fine-tune: start from these network weights (fresh optimizer)")
+    p.add_argument("--n-eval", type=int, default=len(EVAL_SEEDS),
+                   help="tracks (seeds 1000+) used to pick the best checkpoint")
     args = p.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
@@ -89,6 +92,9 @@ def main():
     net = ActorCritic()
     opt = torch.optim.Adam(net.parameters(), lr=args.lr, eps=1e-5)
     update, best = 0, -1e9
+    eval_seeds = range(EVAL_SEEDS.start, EVAL_SEEDS.start + args.n_eval)
+    if args.init:
+        net.load_state_dict(torch.load(args.init, weights_only=True))
     ckpt = os.path.join(args.out, "checkpoint.pt")
     if args.resume:
         state = torch.load(ckpt, weights_only=True)
@@ -120,6 +126,14 @@ def main():
     act_buf = np.zeros((T, N, 2), np.float32)
     logp_buf, val_buf, next_val_buf, rew_buf, end_buf = (np.zeros((T, N), np.float32) for _ in range(5))
     start = time.time()
+
+    if args.init and not args.resume:  # the starting weights are the score to beat
+        res = evaluate(net, eval_seeds)
+        scores = [r[1] for r in res]
+        best = float(np.mean(scores))
+        evals.row(0, best, min(scores), max(scores), np.mean([r[2] for r in res]))
+        torch.save(net.state_dict(), f"{args.out}/best.pt")
+        print(f"step 0  eval {best:.0f}", flush=True)
 
     while update < n_updates:
         lr = args.lr * (1 - 0.9 * update / n_updates)  # linear decay to 10%
@@ -165,7 +179,7 @@ def main():
         updates.row(step, *stats.values(), explained, lr, time.time() - start)
 
         if update % args.eval_every == 0 or update == n_updates:
-            res = evaluate(net, EVAL_SEEDS)
+            res = evaluate(net, eval_seeds)
             scores = [r[1] for r in res]
             evals.row(step, np.mean(scores), min(scores), max(scores), np.mean([r[2] for r in res]))
             print(f"step {step}  eval {np.mean(scores):.0f}  [{min(scores):.0f}, {max(scores):.0f}]", flush=True)

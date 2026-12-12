@@ -1,0 +1,16 @@
+{
+  "baseline_mean": 734.3769078512296,
+  "finetuned_mean": 805.2260425213536,
+  "baseline_median": 815.1615285444109,
+  "finetuned_median": 840.8344654493388,
+  "mean_difference": 70.84913467012396,
+  "difference_95ci": [
+    38.272557853777165,
+    105.1052002890333
+  ],
+  "tracks_improved": 76,
+  "baseline_tiles": 0.8368669078512448,
+  "finetuned_tiles": 0.9044380425213692,
+  "baseline_900_plus": 0,
+  "finetuned_900_plus": 5
+}

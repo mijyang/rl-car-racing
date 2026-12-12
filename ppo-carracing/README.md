@@ -22,6 +22,31 @@ The agent learns to drive but does **not** reach the 900 average that counts as 
 ![track coverage](results/track_coverage.png)
 ![a typical test run](results/drive.gif)
 
+## Fine-tuning (Task 8)
+
+The 1M-step model was trained for 123k more agent steps with a lower learning rate (1e-4,
+decaying to 1e-5), entropy coefficient 0.005 (was 0.01) and patience 100 (was 30). The
+checkpoint was picked on 10 selection tracks and tested on the same 100 tracks as the baseline.
+
+| Metric | Baseline | Fine-tuned |
+|---|---|---|
+| Mean score | 734 | 805 |
+| Median score | 815 | 841 |
+| Average share of track visited | 84% | 90% |
+| Tracks scoring 900 or more | 0 | 5 |
+
+Fine-tuned scored higher on 76 of 100 tracks. Mean gain 71 (95% bootstrap interval 38 to 105,
+over tracks, one training seed).
+
+![comparison](results_finetuned/comparison.png)
+
+```bash
+python train.py --init model/best.pt --out runs/finetune --total-steps 122880 \
+    --lr 1e-4 --ent-coef 0.005 --patience 100 --n-eval 10 --eval-every 10
+python evaluate.py --model model/finetuned.pt --out results_finetuned --gif results_finetuned/drive.gif
+python compare.py
+```
+
 ## Run it
 
 ```bash

@@ -1,6 +1,7 @@
 __pycache__/
 *.pt
 !model/best.pt
+!model/finetuned.pt
 *.tmp
 .pytest_cache/
 *.log
