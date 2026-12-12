@@ -1,0 +1,16 @@
+[random] test mean -42
+[ppo_task8] test mean 845
+[a2c] step 4000/12000  eval -50  166s
+[ppo] step 4000/12000  eval 121  170s
+[dqn] step 4000/12000  eval -93  214s
+[a2c] step 8000/12000  eval 14  233s
+[ppo] step 8000/12000  eval 60  250s
+[a2c] step 12000/12000  eval -9  298s
+[sac] step 4000/12000  eval -93  305s
+[a2c] test mean -59
+[ppo] step 12000/12000  eval 103  322s
+[ppo] test mean 198
+[dqn] step 8000/12000  eval -85  346s
+[dqn] step 12000/12000  eval -58  414s
+[dqn] test mean -14
+[sac] step 8000/12000  eval -93  442s
