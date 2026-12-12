@@ -66,3 +66,27 @@ Training can be resumed with `--resume`.
 ## Limitations
 
 One training seed, 1M agent steps, no hyperparameter search.
+
+# Soft Actor-Critic on the same environment
+
+SAC ([Haarnoja et al., 2018](https://arxiv.org/abs/1801.01290), with twin critics and automatic
+temperature from [the authors' later paper](https://arxiv.org/abs/1812.05905)), written from scratch in `sac/`.
+
+| 100 test tracks | SAC | PPO |
+|---|---|---|
+| Training steps | 80k (checkpoint at 60k) | 1M (checkpoint at 860k) |
+| Mean score (std) | 610 (148) | 734 (173) |
+| Median | 628 | 815 |
+| Average share of track visited | 71% | 84% |
+
+![SAC vs PPO](results/sac_learning_curve.png)
+![SAC diagnostics](results/sac_diagnostics.png)
+
+```bash
+python sac/train_sac.py --steps 250000 --minutes 30
+python sac/report.py
+```
+
+SAC sees 42x42 frames with random shifts (DrQ), PPO sees 84x84, and the early-stop patience differs
+(50 vs 30 steps), so this is not a controlled comparison. One seed each.
+

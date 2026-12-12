@@ -4,3 +4,4 @@ __pycache__/
 *.tmp
 .pytest_cache/
 *.log
+!model/sac_best.pt
